@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>클로버데이 · 오늘의 기록</title>
-    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="icon" type="image/png" href="./logo.png" />
     <style>
       @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap");
       :root {
@@ -1097,7 +1097,7 @@
         box-shadow: none;
       }
       .date.selected:before {
-        --petal: #6f9281;
+        --petal: #7fd3a0;
       }
       .date.selected:after {
         content: "";
@@ -2328,7 +2328,7 @@
   <body>
     <div class="app">
       <header class="top">
-        <div class="brand"><img class="logo" src="./logo.svg" alt="" width="36" height="36" /><span class="brand-name">클로버데이</span></div>
+        <div class="brand"><img class="logo" src="./logo.png" alt="" width="36" height="36" /><span class="brand-name">클로버데이</span></div>
         <div class="topright">
           <button class="topbtn" id="studyOpen" title="공부 타이머">◷</button
           ><button class="topbtn" id="settings" title="메뉴">•••</button>
@@ -2407,13 +2407,17 @@
       let db = readStorage("mate-local-v3", {}) || {};
       db.tasks ||= {};
       db.goals ||= [
-        { id: "life", name: "일상", color: "#82a58e" },
-        { id: "study", name: "공부", color: "#86a8cb" },
-        { id: "work", name: "일", color: "#d6a1aa" },
-        { id: "health", name: "건강", color: "#e0bd71" },
+        { id: "life", name: "일상", color: "#7fd3a0" },
+        { id: "study", name: "공부", color: "#6ea5f5" },
+        { id: "work", name: "일", color: "#ff8ba5" },
+        { id: "health", name: "건강", color: "#ffc84d" },
       ];
       db.routines ||= [];
       db.diary ||= {};
+      // 예전 기본 목표 색을 새 로고 색으로 바꾼다
+      const LEGACY_COLORS = { "#82a58e": "#7fd3a0", "#86a8cb": "#6ea5f5", "#d6a1aa": "#ff8ba5", "#e0bd71": "#ffc84d" };
+      const upgradeColors = (goals) => (goals || []).forEach((g) => { if (LEGACY_COLORS[g.color]) g.color = LEGACY_COLORS[g.color]; });
+      upgradeColors(db.goals);
       let timer = 1500,
         tick = null;
       const key = (d) =>

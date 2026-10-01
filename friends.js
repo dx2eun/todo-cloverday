@@ -8,11 +8,36 @@
 
   const action = document.createElement('button');
   action.className = 'friend-action'; action.type = 'button'; action.textContent = '로그인';
-  action.onclick = () => {
-    if (!client) return toast('친구 기능을 쓰려면 Supabase 설정이 필요해요.');
-    user ? showTab('friends') : authDialog('login');
+  // 로그인 후에는 이름 버튼이 계정 메뉴(친구 / 프로필 / 로그아웃)를 연다
+  const menu = document.createElement('div');
+  menu.className = 'account-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
+  const closeMenu = () => { menu.hidden = true; action.setAttribute('aria-expanded', 'false'); };
+  const openMenu = () => {
+    menu.innerHTML = `<div class="account-head"><b>${esc(myProfile?.display_name || usernameOf(user) || '나')}</b><small>${esc(myProfile?.friend_code ? '친구 코드 ' + myProfile.friend_code : usernameOf(user) || '')}</small></div>
+      <button type="button" role="menuitem" data-act="friends">친구</button>
+      <button type="button" role="menuitem" data-act="profile">프로필 수정</button>
+      <button type="button" role="menuitem" data-act="logout" class="danger">로그아웃</button>`;
+    menu.hidden = false; action.setAttribute('aria-expanded', 'true');
   };
-  document.querySelector('.topright')?.prepend(action);
+  menu.onclick = (e) => {
+    const act = e.target.closest('button')?.dataset.act;
+    if (!act) return;
+    closeMenu();
+    if (act === 'friends') showTab('friends');
+    else if (act === 'profile') document.querySelector('#meProfile')?.click();
+    else signOut();
+  };
+  action.setAttribute('aria-haspopup', 'menu'); action.setAttribute('aria-expanded', 'false');
+  action.onclick = (e) => {
+    e.stopPropagation();
+    if (!client) return toast('친구 기능을 쓰려면 Supabase 설정이 필요해요.');
+    if (!user) return authDialog('login');
+    menu.hidden ? openMenu() : closeMenu();
+  };
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  const topright = document.querySelector('.topright');
+  if (topright) { topright.style.position = 'relative'; topright.prepend(action); topright.append(menu); }
   const nav = document.querySelector('.tabs');
   if (nav) nav.insertAdjacentHTML('beforeend', '<button data-tab="friends">친구</button>');
 
@@ -134,13 +159,13 @@
     if (myProfile) action.textContent = myProfile.display_name;
     const { data, error } = await client.from('plans').select('data').eq('user_id', user.id).maybeSingle();
     if (error) { console.error(error); toast('계획 동기화 설정을 확인해 주세요.'); return; }
-    if (data?.data) { db.tasks = data.data.tasks || {}; db.goals = data.data.goals || db.goals; db.routines = data.data.routines || []; localSave(); renderAll(); }
+    if (data?.data) { db.tasks = data.data.tasks || {}; db.goals = data.data.goals || db.goals; upgradeColors(db.goals); db.routines = data.data.routines || []; localSave(); renderAll(); }
     else savePlan();
     if (tab === 'friends') friendsPage();
   }
   async function signOut() {
     await client.auth.signOut();
-    user = null; myProfile = null; action.textContent = '로그인';
+    user = null; myProfile = null; action.textContent = '로그인'; closeMenu();
     toast('로그아웃했어요.'); showTab('tasks');
   }
 
@@ -223,7 +248,7 @@
     }
     const keep = $('#friendSearch')?.value || '';
     $('#content').innerHTML = `<div class="friend-layout"><section class="friend-box">
-      <div class="friend-me">${avatar(myProfile?.display_name)}<div><b>${esc(myProfile?.display_name || '나')}</b><small>${esc(usernameOf(user) || '')}</small></div><button class="friend-btn ghost" id="friendLogout">로그아웃</button></div>
+      <div class="friend-me">${avatar(myProfile?.display_name)}<div><b>${esc(myProfile?.display_name || '나')}</b><small>${esc(usernameOf(user) || '')}</small></div></div>
       <h3>친구 찾기</h3>
       <input id="friendSearch" class="friend-search" type="search" maxlength="30" placeholder="이름 또는 친구 코드로 검색" aria-label="친구 찾기" autocomplete="off" value="${esc(keep)}">
       <div id="friendResults"></div>
@@ -231,7 +256,6 @@
       <h3>친구 목록</h3><div id="friendList"><p class="friend-muted">불러오는 중…</p></div>
       <p class="friend-muted friend-code-line">내 친구 코드 <b class="friend-code">${esc(myProfile?.friend_code || '')}</b></p>
     </section><section id="friendPlan" class="friend-box"><p class="friend-muted">친구를 선택하면 계획이 보여요.</p></section></div>`;
-    $('#friendLogout').onclick = signOut;
     $('#friendSearch').oninput = (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => searchPeople(e.target.value), 300); };
     const map = await loadRelations();
     if (tab !== 'friends' || !$('#friendList')) return;
