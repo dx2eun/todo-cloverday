@@ -6,13 +6,108 @@
   let user = null, selectedFriend = null, friendDate = null, cloudTimer = 0;
   const style = document.createElement('style');
   style.textContent = `
-    .friend-action{border:1px solid #3a443d;background:#222a25;color:#dce6de;border-radius:8px;padding:7px 11px;font-size:10px;cursor:pointer}
-    .tabs button[data-tab="friends"]{color:#8fae98}.friend-layout{display:grid;grid-template-columns:minmax(180px, .7fr) minmax(0,1.3fr);gap:16px}
-    .friend-box{border:1px solid var(--line);background:#222a25;border-radius:11px;padding:14px}.friend-box h3{margin:0 0 12px;font-size:12px}
-    .friend-form{display:flex;gap:6px;margin-bottom:14px}.friend-form input{min-width:0;flex:1;border:1px solid #3a443d;background:#171c19;color:var(--ink);border-radius:7px;padding:9px;font-size:10px}
-    .friend-form button,.friend-row button{border:0;border-radius:7px;background:#789687;color:white;padding:8px 10px;font-size:10px;cursor:pointer}
-    .friend-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:11px}.friend-row.selected{color:#a8cdb4}.friend-row button{margin-left:auto}.friend-muted{font-size:10px;color:#89958d;line-height:1.7}.friend-code{font:600 12px 'DM Sans',sans-serif;letter-spacing:1px;color:#b7d4bf}.friend-plan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.friend-plan-head h3{margin:0}.friend-plan-head input{background:#171c19;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px;font-size:10px}.friend-plan .item{padding-left:2px}.friend-modal-note{font-size:10px;color:#89958d;line-height:1.7;margin:4px 0 12px}
-    @media(max-width:620px){.friend-layout{grid-template-columns:1fr}.friend-action{padding:6px 8px}}
+    /* TodoMate visual system */
+    :root{
+      --tm-ink:#111311;
+      --tm-muted:#8f9691;
+      --tm-soft:#c5cac6;
+      --tm-line:#eceeec;
+      --tm-bg:#fff;
+      --tm-green:#20d59a;
+      --tm-green-soft:#e9faf4;
+    }
+    body{background:#fff;color:var(--tm-ink);font-family:'DM Sans','Noto Sans KR',sans-serif}
+    .app{max-width:1440px;border:0;background:#fff}
+    .top{height:88px;border-bottom:0;padding:0 44px;background:#fff;backdrop-filter:none;position:relative}
+    .brand{font-size:18px;letter-spacing:-.6px;color:#111}
+    .logo{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;font-size:14px}
+    .topright{gap:18px}
+    .topbtn{color:#111;font-size:19px}
+    .profile{font-size:12px;color:#111}
+    .avatar{width:34px;height:34px;background:#f1f1f1}
+    .layout{grid-template-columns:minmax(360px,43%) minmax(520px,57%);min-height:calc(100vh - 88px)}
+    .left{border-right:0;padding:38px 46px 70px}
+    .calendarhead{margin-bottom:24px}
+    .calendarhead strong{font-size:24px;letter-spacing:-1px;color:#111}
+    .caltools{gap:10px}
+    .caltools button{color:#111;font-size:19px;padding:4px 6px}
+    .viewtoggle{border:0;padding:0}
+    .viewtoggle button{color:#999!important;background:transparent!important}
+    .viewtoggle button.on{color:#111!important;font-weight:700}
+    .weekday{color:#999;font-size:11px;padding:10px 0}
+    .date{height:54px;color:#222;font-size:12px;border-radius:50%;font-weight:500}
+    .date:hover{background:#f5f5f5}
+    .date.selected{background:#111;color:#fff;font-weight:700}
+    .date.today:not(.selected){color:#111;font-weight:700}
+    .dots{bottom:6px;gap:3px}
+    .dots i{width:4px;height:4px}
+    .calendarfoot{border-top:0;margin-top:20px;padding-top:0;color:#999;font-size:11px}
+    .calendarfoot b{color:#111}
+    .goal-head{margin-top:42px}
+    .goal-head h3{font-size:14px;color:#111}
+    .textbtn{color:#999;font-size:12px}
+    .goals{margin-top:13px}
+    .goal{gap:10px;padding:9px 4px;font-size:13px;color:#333;border-radius:0}
+    .goal:hover,.goal.sel{background:transparent;color:#111}
+    .goal .color{width:9px;height:9px}
+    .goal .gnum{font-size:10px;color:#aaa}
+    .goal-add{font-size:12px;padding:10px 4px;color:#999}
+    .right{padding:42px 48px 70px;max-width:none}
+    .daytop h1{font-size:32px;letter-spacing:-1.3px;margin:6px 0 6px;color:#111}
+    .kicker{font-size:10px;color:#999;letter-spacing:1.6px}
+    .daytop p{font-size:12px;color:#999}
+    .daystats{font-size:12px;color:#999;gap:18px}
+    .daystats b{color:#111}
+    .tabs{gap:28px;border-bottom:0;margin-top:30px}
+    .tabs button{padding:0 0 12px;color:#999;font-size:13px;border-bottom:2px solid transparent}
+    .tabs button.on{color:#111;border-color:#111}
+    .content{padding-top:22px}
+    .newtask{border:0;border-bottom:1px solid #eee;border-radius:0;height:48px;padding:5px 0;margin-bottom:28px}
+    .newtask:focus-within{border-color:#111}
+    .newtask .plus{color:#111;font-size:20px}
+    .newtask input{font-size:13px}
+    .newtask input::placeholder{color:#aaa}
+    .newtask select{font-size:11px;color:#777}
+    .newtask button{border-radius:50%;width:32px;height:32px;padding:0;background:#111;font-size:16px;line-height:32px}
+    .goalgroup{margin:22px 0 32px}
+    .grouphead{gap:9px;margin-bottom:8px}
+    .grouphead .bar{width:8px;height:8px;border-radius:50%}
+    .grouphead strong{font-size:15px;font-weight:600;color:#111}
+    .grouphead small{font-size:11px;color:#aaa}
+    .grouphead button{font-size:20px;color:#999}
+    .item{min-height:52px;border-bottom:0;gap:12px;padding:7px 0}
+    .item:hover{background:transparent}
+    .check{width:22px;height:22px;border:0;border-radius:50%;background:#efefef;color:#fff;font-size:12px;display:grid;place-items:center}
+    .item.done .check{background:var(--c);border:0}
+    .tasktitle{font-size:14px;color:#222}
+    .item.done .tasktitle{color:#aaa}
+    .routine .tasktitle{color:#999}
+    .itemtools{opacity:1;gap:8px}
+    .itemtools button{font-size:16px;color:#aaa}
+    .empty{padding:60px 10px;color:#aaa;font-size:12px}
+    .diary{border:0;border-top:1px solid var(--tm-line);border-radius:0;padding:20px 0;margin-top:14px}
+    .friend-action{border:0;background:#111;color:#fff;border-radius:999px;padding:8px 14px;font-size:11px;cursor:pointer}
+    .tabs button[data-tab="friends"]{color:#999}
+    .tabs button[data-tab="friends"].on{color:#111}
+    .friend-layout{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);gap:46px}
+    .friend-box{border:0;background:transparent;border-radius:0;padding:0}
+    .friend-box h3{margin:0 0 14px;font-size:14px;color:#111}
+    .friend-form{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid #eee;padding-bottom:8px}
+    .friend-form input{min-width:0;flex:1;border:0;background:transparent;color:#111;border-radius:0;padding:8px 0;font-size:12px;outline:0}
+    .friend-form input::placeholder{color:#aaa}
+    .friend-form button,.friend-row button{border:0;border-radius:999px;background:#111;color:#fff;padding:7px 12px;font-size:10px;cursor:pointer}
+    .friend-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f1f0;font-size:13px;color:#222}
+    .friend-row.selected{color:#111;font-weight:600}
+    .friend-row button{margin-left:auto}
+    .friend-muted{font-size:11px;color:#999;line-height:1.7}
+    .friend-code{font:600 12px 'DM Sans',sans-serif;letter-spacing:1px;color:#111}
+    .friend-plan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .friend-plan-head h3{margin:0;font-size:18px}
+    .friend-plan-head input{background:transparent;color:#111;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:6px 2px;font-size:11px}
+    .friend-plan .item{padding-left:0}
+    .friend-modal-note{font-size:11px;color:#999;line-height:1.7;margin:4px 0 16px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.left{padding:28px 24px}.right{padding:30px 24px 60px}.friend-layout{grid-template-columns:1fr;gap:34px}}
+    @media(max-width:620px){.top{height:68px;padding:0 20px}.left{padding:24px 20px}.right{padding:24px 20px 50px}.daytop h1{font-size:28px}.friend-layout{grid-template-columns:1fr}.friend-action{padding:7px 11px}}
   `;
   document.head.append(style);
   const action = document.createElement('button'); action.className='friend-action'; action.textContent='친구'; action.type='button'; action.onclick=()=>client?(user?showTab('friends'):authDialog()):toast('친구 기능을 쓰려면 Supabase 설정이 필요해요.');
