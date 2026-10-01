@@ -213,3 +213,4 @@ html[data-theme="light"] .auth-error{color:#d92d2d}
 .study-start:hover{background:var(--accent);opacity:.9}
 .study-finish{background:var(--hover);border-color:var(--line);color:var(--text)}
 @media(max-width:850px){.friend-layout{grid-template-columns:minmax(0,1fr)}}
+.auth-opt{color:var(--muted);font-weight:400}
