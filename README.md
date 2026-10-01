@@ -1,6 +1,6 @@
-# TodoMate
+# 클로버데이
 
-Vercel에 배포하는 정적 TodoMate 앱입니다. 친구 기능은 Supabase Auth와 Database를 사용합니다. 로그인하지 않아도 기존 개인 계획은 브라우저에 저장됩니다.
+Vercel에 배포하는 정적 클로버데이 앱입니다. 친구 기능은 Supabase Auth와 Database를 사용합니다. 로그인하지 않아도 기존 개인 계획은 브라우저에 저장됩니다.
 
 ## Vercel 배포
 

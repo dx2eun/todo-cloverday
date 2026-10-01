@@ -1,9 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>todo mate · 오늘의 기록</title>
+    <title>클로버데이 · 오늘의 기록</title>
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <style>
       @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap");
       :root {
@@ -1636,9 +1637,6 @@
       .topbtn:after {
         display: none;
       }
-      #showDone {
-        font-size: 24px;
-      }
       .layout {
         display: grid;
         grid-template-columns: minmax(430px, 42%) minmax(0, 1fr);
@@ -2183,14 +2181,156 @@
       }
     </style>
   <style>.topbtn{width:42px;height:42px;font-size:22px}.check{width:38px;height:38px;font-size:20px}.itemtools button{min-width:36px;min-height:36px;font-size:18px}.grouphead button{min-width:40px;min-height:40px;font-size:20px}.remove{font-size:23px!important}</style>
+      <style id="ui-polish">
+      :root { color-scheme:dark; --bg:#000; --ink:#f5f5f5; --gray:#a3a3a3; --line:#2a2a2a; --green:#fff; --blue:#d7d7d7; --pink:#bdbdbd; --yellow:#e5e5e5; --purple:#c9c9c9; }
+      html,body { min-height:100%; background:#000 !important; color:#f5f5f5; }
+      body { font-family:"DM Sans","Noto Sans KR",sans-serif; }
+      .app { width:min(100%,1160px); max-width:1160px; min-height:100vh; margin:0 auto; background:#050505; border:0; color:#f5f5f5; }
+      .top { height:72px; padding:0 32px; display:flex; align-items:center; border-bottom:1px solid #242424; background:#050505; }
+      .brand { display:flex; align-items:center; gap:10px; color:#f5f5f5; font:700 17px "DM Sans","Noto Sans KR",sans-serif; letter-spacing:-.4px; }
+      .logo { width:34px; height:34px; border:1px solid #555; border-radius:10px; background:#f4f4f4; color:#050505; display:grid; place-items:center; }
+      .logo svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+      .topright { display:flex; align-items:center; gap:8px !important; }
+      .topbtn { display:grid; place-items:center; width:40px !important; height:40px !important; padding:0 !important; border:1px solid transparent; border-radius:10px; color:#f5f5f5; line-height:1; }
+      .topbtn:hover { background:#1a1a1a; border-color:#333; }
+      .topright > .friend-action { height:40px; min-width:72px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #666; border-radius:10px; background:#f5f5f5; color:#080808; font-size:12px; font-weight:700; }
+      .layout { display:grid; grid-template-columns:minmax(290px,340px) minmax(0,1fr); min-height:calc(100vh - 72px); }
+      .left { padding:30px 28px 36px; border-right:1px solid #242424; }
+      .solo-profile { display:block; padding:10px 8px 26px; }
+      .solo-avatar { display:none !important; }
+      .solo-profile h1 { margin:0 !important; font-size:28px; letter-spacing:-.8px; }
+      .solo-profile p { display:block; color:#a3a3a3; font-size:12px; margin:7px 0 0; }
+      .calendarhead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+      .calendarhead strong { color:#f5f5f5; font-size:16px; }
+      .caltools { display:flex; align-items:center; gap:5px; }
+      .caltools button { min-width:32px; height:32px; border:1px solid transparent; border-radius:8px; color:#dedede; }
+      .caltools button:hover { background:#191919; border-color:#333; }
+      .caltools #today { display:inline-flex; align-items:center; justify-content:center; padding:0 9px; }
+      .viewtoggle { border-color:#353535; }
+      .viewtoggle button.on { background:#eee; color:#080808; }
+      .weekday { color:#9a9a9a; font-size:11px; padding:7px 0; }
+      .date { display:grid; place-items:center; padding:0; height:48px; line-height:1; color:#ddd; font-size:12px; font-variant-numeric:tabular-nums; }
+      .date:before { top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; background:#181818; border-radius:50%; }
+      .date:hover:before { background:#292929; }
+      .date.selected { color:#080808; background:transparent; }
+      .date.selected:before { background:#f2f2f2; }
+      .date.selected:after { display:none; }
+      .date.today:not(.selected) { color:#fff; font-weight:700; }
+      .date.today:not(.selected):before { box-shadow:inset 0 0 0 1px #aaa; }
+      .date.dim { color:#666; }
+      .dots { display:none; }
+      .calendarfoot { display:flex; justify-content:space-between; border-color:#292929; margin-top:9px; padding-top:10px; color:#999; font-size:10px; }
+      .calendarfoot b { color:#eee; }
+      .goal-head { display:flex; align-items:center; justify-content:space-between; margin-top:22px; }
+      .goal-head h3 { color:#eee; font-size:13px; }
+      .textbtn,.goal-add { color:#aaa; }
+      .goals { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+      .goal { min-width:0; height:44px; gap:8px; padding:0 9px; border:1px solid #292929; border-radius:9px; background:#111; color:#eee !important; font-size:11px; font-weight:600; letter-spacing:0; text-transform:none; }
+      .goal:hover,.goal.sel { background:#202020; border-color:#555; }
+      .goal .color { width:8px; height:8px; border-radius:50%; background:#aaa !important; }
+      .goal .color:after { display:none; }
+      .goal .gnum { color:#aaa; }
+      .goal:after { display:none; }
+      .goal-add { grid-column:1/-1; text-align:left; padding:9px 8px; font-size:11px; }
+      .right { max-width:none; width:100%; padding:42px 48px 56px; }
+      .daytop { display:flex; align-items:flex-start; justify-content:space-between; text-align:left; }
+      .daytop > div:first-child { width:auto; }
+      .daytop .kicker { display:block; margin-bottom:6px; color:#999; }
+      .daytop p { display:block; margin:6px 0 0; color:#a3a3a3; }
+      .daytop h1 { margin:0; color:#f5f5f5; font:700 30px "DM Sans","Noto Sans KR",sans-serif; letter-spacing:-.8px; }
+      .daystats { display:flex; gap:16px; margin:6px 0 0; color:#aaa; }
+      .daystats b { color:#fff; }
+      .tabs { display:flex !important; gap:20px; overflow-x:auto; border-bottom:1px solid #292929; margin:25px 0 18px; scrollbar-width:none; }
+      .tabs::-webkit-scrollbar { display:none; }
+      .tabs button { flex:none; padding:0 1px 11px; color:#a0a0a0; font-size:12px; }
+      .tabs button.on,.tabs button[data-tab="friends"] { color:#fff; }
+      .tabs button.on { border-color:#fff; }
+      .content { padding-top:0; }
+      .newtask { height:48px; margin-bottom:20px; background:#111; border:1px solid #353535; border-radius:10px; }
+      .newtask:focus-within { border-color:#aaa; }
+      .newtask .plus { color:#eee; }
+      .newtask input { color:#f5f5f5; font-size:13px; }
+      .newtask input::placeholder { color:#888; }
+      .newtask select { background:#111; color:#ddd; }
+      .newtask button,.diary-actions button,.routine-form button,.savebtn { background:#f2f2f2; color:#050505; font-weight:700; }
+      .goalgroup { margin:14px 0 20px; }
+      .grouphead { background:#141414; border:1px solid #2c2c2c; border-radius:9px; }
+      .grouphead .bar { background:#aaa !important; }
+      .grouphead strong { color:#eee !important; font-size:12px; }
+      .grouphead small { color:#999; }
+      .grouphead button { background:#242424; color:#fff; border-radius:8px; }
+      .item { min-height:48px; border-bottom:1px solid #242424; gap:11px; }
+      .check { width:24px; height:24px; border:1px solid #555; border-radius:7px; background:#090909; color:#080808; }
+      .item.done .check { background:#eee; border-color:#eee; }
+      .tasktitle { color:#eee; font-size:14px; }
+      .item.done .tasktitle { color:#8b8b8b; }
+      .itemtools { opacity:.75; }
+      .itemtools button { color:#aaa; }
+      .empty { color:#aaa; }
+      .empty b { color:#ddd; } .statsgrid .stat b { color:#fff !important; } .statsgrid ~ div i { background:#ddd !important; } .moods button.sel { background:#222; border-color:#555; } input[type="checkbox"] { accent-color:#fff; } .toast { background:#171717; border:1px solid #444; color:#fff; }
+      .modalbg { background:#000b; }
+      .modal,.friend-box { background:#111; border:1px solid #333; color:#f5f5f5; border-radius:14px; }
+      .modal input,.modal select,.routine-form input,.routine-form select,.diary { background:#090909; border-color:#393939; color:#f5f5f5; }
+      .cancelbtn { background:#222; color:#eee; }
+      .study-widget,.study-screen { background:#050505; border-color:#333; color:#f5f5f5; }
+      .study-dot { background:#eee; box-shadow:0 0 10px #ffffff44; }
+      .study-start { background:#eee; color:#050505; }
+      .study-finish { background:#1b1b1b; color:#eee; border-color:#444; }
+      .focusbar { background:#111; border-color:#333; color:#ddd; }
+      .focusbar button { color:#fff; }
+      :is(button,input,select,textarea):focus-visible { outline:2px solid #fff; outline-offset:2px; }
+      button { transition:background-color .16s ease,border-color .16s ease,color .16s ease; }
+      @media(max-width:900px) {
+        .app { width:min(100%,820px); }
+        .layout { grid-template-columns:1fr; }
+        .left { border-right:0; border-bottom:1px solid #242424; padding:24px 28px 20px; }
+        .solo-profile { padding:4px 0 18px; }
+        .calendarhead { margin-bottom:10px; }
+        .date { height:44px; }
+        .right { padding:30px 28px 48px; }
+      }
+      @media(max-width:620px) {
+        .app { width:100%; }
+        .top { height:62px; padding:0 12px; }
+        .brand { gap:8px; font-size:14px; }
+        .logo { width:30px; height:30px; border-radius:9px; }
+        .topright { gap:3px !important; }
+        .topbtn { width:34px !important; height:34px !important; }
+        .topright > .friend-action { height:34px; min-width:54px; padding:0 8px; font-size:11px; }
+        .left { padding:19px 16px 15px; }
+        .solo-profile h1 { font-size:24px; }
+        .calendarhead strong { font-size:15px; }
+        .caltools { gap:2px; }
+        .caltools button { min-width:29px; height:30px; padding:0 5px; }
+        .viewtoggle { margin-left:2px; }
+        .date { height:40px; font-size:11px; }
+        .date:before { width:30px; height:30px; }
+        .weekday { font-size:10px; }
+        .right { padding:24px 16px 40px; }
+        .daytop h1 { font-size:24px; }
+        .daystats { display:none; }
+        .tabs { gap:17px; margin:20px 0 15px; }
+        .tabs button { font-size:11px; padding-bottom:10px; }
+        .newtask { gap:5px; padding-left:8px; }
+        .newtask select { max-width:74px; }
+        .newtask input { font-size:12px; }
+        .newtask button { padding:7px 9px; }
+        .tasktitle { font-size:13px; }
+        .check { width:22px; height:22px; }
+        .statsgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .friend-layout { grid-template-columns:1fr; gap:14px; }
+        .friend-box { padding:18px; }
+      }
+      @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+      </style>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("todomate-theme")||"dark"}catch{document.documentElement.dataset.theme="dark"}</script><link rel="stylesheet" href="./theme.css">
 </head>
   <body>
     <div class="app">
       <header class="top">
-        <div class="brand"><span class="logo">✓</span> todo mate</div>
+        <div class="brand"><img class="logo" src="./logo.svg" alt="" width="36" height="36" /><span class="brand-name">클로버데이</span></div>
         <div class="topright">
-          <button class="topbtn" id="showDone" title="완료한 할 일">☑</button
-          ><button class="topbtn" id="studyOpen" title="공부 타이머">◷</button
+          <button class="topbtn" id="studyOpen" title="공부 타이머">◷</button
           ><button class="topbtn" id="settings" title="메뉴">•••</button>
           <div class="profile">
             <span class="avatar">🌱</span><span>나의 하루</span>
@@ -2199,15 +2339,15 @@
       </header>
       <div class="layout">
         <aside class="left">
-          <section class="solo-profile">
-            <div class="solo-avatar">나</div>
+          <section class="me-profile" id="meProfile" title="프로필 수정" role="button" tabindex="0" aria-label="프로필 수정">
+            <span class="me-avatar" id="meAvatar">🌱</span>
             <div>
-              <h1>나의 하루</h1>
-              <p>오늘도 나답게, 차근차근</p>
+              <h1 id="meName">나의 하루</h1>
+              <p id="meBio">오늘도 나답게, 차근차근</p>
             </div>
           </section>
           <div class="calendarhead">
-            <strong id="monthTitle"></strong>
+            <div class="cal-title"><strong id="monthTitle"></strong><span class="cal-count" id="monthDone"></span></div>
             <div class="caltools">
               <button id="prev">‹</button><button id="today">오늘</button
               ><button id="next">›</button>
@@ -2217,20 +2357,12 @@
               </div>
             </div>
           </div>
-          <div class="grid" id="calendar"></div>
-          <div class="calendarfoot">
-            <span>선택 날짜 할 일</span><b id="calCount"></b>
-          </div>
-          <div class="goal-head">
-            <h3>목표</h3>
-            <button class="textbtn" id="manageGoals">목표 관리　＋</button>
-          </div>
-          <div class="goals" id="goalList"></div>
+          <div class="clover-grid" id="calendar"></div>
+          <button class="textbtn" id="manageGoals">＋ 새 목표</button>
         </aside>
         <main class="right">
           <header class="daytop">
             <div>
-              <div class="kicker">MY DAILY SPACE</div>
               <h1 id="dateTitle"></h1>
               <p id="dateSub"></p>
             </div>
@@ -2242,8 +2374,7 @@
           <nav class="tabs">
             <button class="on" data-tab="tasks">할 일</button
             ><button data-tab="diary">일기</button
-            ><button data-tab="routines">간편 입력</button
-            ><button data-tab="stats">통계</button>
+            ><button data-tab="routines">간편 입력</button>
           </nav>
           <section class="content" id="content"></section>
         </main>
@@ -2360,6 +2491,11 @@
           mode === "month"
             ? `${y}년 ${m + 1}월`
             : `${shown.getMonth() + 1}월 ${shown.getDate()}일 주`;
+        const monthPrefix = `${y}-${String(m + 1).padStart(2, "0")}-`;
+        const monthDone = Object.entries(db.tasks)
+          .filter(([k]) => k.startsWith(monthPrefix))
+          .reduce((n, [, ts]) => n + ts.filter((t) => t.done && !t.skipped).length, 0);
+        $("#monthDone").innerHTML = `<span class="clover mini" style="--p1:var(--done);--p2:var(--done);--p3:var(--done);--p4:var(--done)">✓</span>${monthDone}`;
         let html = ["월", "화", "수", "목", "금", "토", "일"]
           .map((x) => `<div class="weekday" role="columnheader">${x}</div>`)
           .join("");
@@ -2373,47 +2509,29 @@
                     shown.getDate() + i,
                   ),
             valid = mode === "week" || d.getMonth() === m,
-            ts = db.tasks[key(d)] || [],
-            done = ts.filter((x) => x.done).length,
+            ts = (db.tasks[key(d)] || []).filter((x) => !x.skipped),
+            done = ts.filter((x) => x.done),
+            left = ts.length - done.length,
             isToday = key(d) === key(today),
             sel = key(d) === key(chosen);
-          let colorMarks = [
-            ...new Set(
-              ts
-                .map((t) => db.goals.find((g) => g.id === t.goal)?.color)
-                .filter(Boolean),
-            ),
-          ]
-            .slice(0, 4)
-            .map((c) => `<i style="background:${c}"></i>`)
-            .join("");
-          html += `<button class="date ${valid ? "" : "dim"} ${isToday ? "today" : ""} ${sel ? "selected" : ""}" data-date="${key(d)}" aria-label="${dateText(d)}" aria-current="${isToday ? "date" : "false"}" aria-selected="${sel}">${d.getDate()}${colorMarks ? `<span class="dots" aria-hidden="true">${colorMarks}</span>` : ""}</button>`;
+          html += `<button class="day ${valid ? "" : "dim"} ${isToday ? "today" : ""} ${sel ? "selected" : ""}" data-date="${key(d)}" aria-label="${dateText(d)}${ts.length ? `, ${done.length}/${ts.length} 완료` : ""}" aria-current="${isToday ? "date" : "false"}" aria-selected="${sel}">${clover(done.map((t) => t.goal), left ? left : ts.length ? "✓" : "")}<span class="daynum">${d.getDate()}</span></button>`;
         }
         $("#calendar").innerHTML = html;
         $("#calendar")
           .querySelectorAll("[data-date]")
           .forEach((b) => (b.onclick = () => pick(b.dataset.date)));
-        $("#calCount").textContent =
-          `${(db.tasks[key(chosen)] || []).filter((t) => t.done).length}개 완료`;
-        $("#goalList").innerHTML =
-          db.goals
-            .map(
-              (g) =>
-                `<button class="goal" data-goal="${g.id}"><i class="color" style="--c:${g.color}"></i>${esc(g.name)}<span class="gnum">${(db.tasks[key(chosen)] || []).filter((t) => t.goal === g.id).length}</span></button>`,
-            )
-            .join("") +
-          `<button class="goal-add" id="addGoal">＋ 목표 추가</button>`;
-        $("#goalList")
-          .querySelectorAll("[data-goal]")
-          .forEach(
-            (b) =>
-              (b.onclick = () => {
-                $("#goalSelect").value = b.dataset.goal;
-                $("#taskInput").focus();
-              }),
-          );
-        $("#addGoal").onclick = () => goalModal();
       }
+      // 완료한 목표 색으로 네 잎을 칠한 클로버 아이콘
+      function clover(goalIds, label = "", extra = "") {
+        const colors = [...new Set(goalIds.map(String))]
+          .map((id) => db.goals.find((g) => String(g.id) === String(id))?.color)
+          .filter(Boolean);
+        const petals = colors.length
+          ? [0, 1, 2, 3].map((i) => `--p${i + 1}:${colors[i % colors.length]}`).join(";")
+          : "";
+        return `<span class="clover ${colors.length ? "on" : ""} ${extra}" style="${petals}" aria-hidden="true">${label}</span>`;
+      }
+      let addingGoal = null;
       function taskPage() {
         let arr = daytasks(),
           routines = db.routines.filter((r) =>
@@ -2427,61 +2545,88 @@
           done = visibleTasks.filter((t) => t.done).length;
         $("#doneCount").textContent = done;
         $("#todoCount").textContent = Math.max(0, total - done);
-        $("#content").innerHTML =
-          `<form class="newtask" id="taskform"><span class="plus" aria-hidden="true">＋</span><input id="taskInput" maxlength="200" placeholder="새로운 할 일을 입력하세요" autocomplete="off" aria-label="새로운 할 일"><select id="goalSelect" aria-label="목표">${db.goals.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select><button type="submit">추가</button></form><div id="taskGroups"></div>`;
-        $("#taskform").onsubmit = (e) => {
-          e.preventDefault();
-          let i = $("#taskInput"),
-            v = i.value.trim();
-          if (!v) return i.focus();
-          arr.push({
-            id: makeId(),
-            text: v,
-            goal: $("#goalSelect").value,
-            done: false,
-          });
-          db.tasks[key(chosen)] = arr;
-          save();
-          renderAll();
-          $("#taskInput").focus();
-        };
-        let groups = db.goals
-          .map((g) => ({
-            goal: g,
-            items: visibleTasks.filter((t) => t.goal === g.id),
-          }))
-          .filter(({ items }) => items.length);
-        if (virtual.length)
+        const itemsOf = (g) => [
+          ...visibleTasks
+            .filter((t) => String(t.goal) === String(g.id))
+            .sort((a, b) => Number(a.done) - Number(b.done)),
+          ...virtual
+            .filter((r) => String(r.goal) === String(g.id))
+            .map((r) => ({ ...r, virtual: true })),
+        ];
+        // 목표가 삭제된 루틴은 따로 묶어서 보여 준다
+        const orphan = virtual
+          .filter((r) => !db.goals.some((g) => String(g.id) === String(r.goal)))
+          .map((r) => ({ ...r, virtual: true }));
+        const groups = db.goals.map((g) => ({ goal: g, items: itemsOf(g) }));
+        if (orphan.length)
           groups.push({
             goal: { id: "routine", name: "간편 입력 루틴", color: "#b8c3bb" },
-            items: virtual.map((r) => ({ ...r, virtual: true })),
+            items: orphan,
           });
-        if (!visibleTasks.length && !virtual.length) {
-          $("#taskGroups").innerHTML =
-            '<div class="empty"><span>☁</span><b>아직 할 일이 없어요.<br>오늘의 할 일을 추가해보세요.</b></div>';
-          return;
-        }
-        $("#taskGroups").innerHTML = groups
+        const row = (t, g) =>
+          `<article class="item ${t.done ? "done" : ""} ${t.virtual ? "routine" : ""}" data-id="${t.id}" data-virtual="${!!t.virtual}" data-goal="${String(t.goal)}"><button type="button" class="check" aria-label="${t.done ? "완료 취소" : t.virtual ? "오늘 할 일로 추가하고 완료" : "완료"}" aria-pressed="${!!t.done}">${clover(t.done ? [g.id] : [], t.done ? "✓" : "")}</button><span class="tasktitle">${esc(t.text)}</span><span class="itemtools">${t.virtual ? "" : '<button type="button" class="focus" aria-label="집중 타이머" title="집중 타이머">◷</button><button type="button" class="edit" aria-label="할 일 수정" title="수정">✎</button><button type="button" class="move" aria-label="다른 날짜로 이동" title="날짜 이동">↗</button>'}<button type="button" class="remove" aria-label="${t.virtual ? "오늘 루틴 건너뛰기" : "할 일 삭제"}" title="${t.virtual ? "건너뛰기" : "삭제"}">×</button></span>${t.virtual ? '<button type="button" class="routine-add" aria-label="오늘 할 일로 추가" title="오늘 할 일로 추가">+</button>' : ""}<button type="button" class="more" aria-label="더보기" aria-expanded="false">•••</button></article>`;
+        $("#content").innerHTML = `<div id="taskGroups">${groups
           .map(
             ({ goal: g, items }) =>
-              `<section class="goalgroup" style="--c:${g.color}"><div class="grouphead"><i class="bar" aria-hidden="true"></i><strong>${esc(g.name)}</strong><small>${items.filter((t) => t.done).length}/${items.length}</small><button type="button" class="groupmenu" data-g="${g.id}" aria-label="${esc(g.name)} 목표 설정">•••</button></div>${items.sort((a, b) => Number(a.done) - Number(b.done)).map((t) => `<article class="item ${t.done ? "done" : ""} ${t.virtual ? "routine" : ""}" data-id="${t.id}" data-virtual="${!!t.virtual}" data-goal="${String(t.goal)}"><button type="button" class="check" aria-label="${t.done ? "완료 취소" : t.virtual ? "오늘 할 일로 추가하고 완료" : "완료"}" aria-pressed="${!!t.done}">${t.done ? "✓" : t.virtual ? "+" : ""}</button><span class="tasktitle">${esc(t.text)}</span><span class="itemtools">${t.virtual ? "" : '<button type="button" class="focus" aria-label="집중 타이머">◷</button><button type="button" class="edit" aria-label="할 일 수정">✎</button><button type="button" class="move" aria-label="다른 날짜로 이동">↗</button>'}<button type="button" class="remove" aria-label="${t.virtual ? "오늘 루틴 건너뛰기" : "할 일 삭제"}">×</button></span></article>`).join("")}</section>`,
+              `<section class="goalgroup" style="--c:${g.color}"><div class="grouphead"><span class="chip"><svg class="chip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1Zm15.5-9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 21v-1c0-1.8-.6-3.4-1.7-4.7 3.4.1 5.7 2.2 5.7 4.7v1h-4Z"/></svg><strong>${esc(g.name)}</strong><button type="button" class="groupmenu" data-g="${g.id}" aria-label="${esc(g.name)}에 할 일 추가" title="할 일 추가">+</button></span></div>${addingGoal === String(g.id) ? `<form class="item inline-add" data-g="${g.id}">${clover([])}<input maxlength="200" placeholder="할 일 입력" autocomplete="off" aria-label="${esc(g.name)} 새 할 일"></form>` : ""}${items.map((t) => row(t, g)).join("")}</section>`,
           )
-          .join("");
+          .join("")}</div>`;
+        const addForm = $(".inline-add");
+        if (addForm) {
+          const input = addForm.querySelector("input");
+          input.focus();
+          addForm.onsubmit = (e) => {
+            e.preventDefault();
+            const v = input.value.trim();
+            if (!v) return (addingGoal = null), taskPage();
+            arr.push({ id: makeId(), text: v, goal: addForm.dataset.g, done: false });
+            db.tasks[key(chosen)] = arr;
+            save();
+            renderAll();
+          };
+          input.onkeydown = (e) => {
+            if (e.key === "Escape") (addingGoal = null), taskPage();
+          };
+          input.onblur = () =>
+            setTimeout(() => {
+              if (input.isConnected && addingGoal && !input.value.trim() && !addForm.contains(document.activeElement)) {
+                addingGoal = null;
+                taskPage();
+              }
+            }, 120);
+        }
         $("#taskGroups")
-          .querySelectorAll(".item")
+          .querySelectorAll(".item:not(.inline-add)")
           .forEach((row) => {
             let virt = row.dataset.virtual === "true",
               id = row.dataset.id;
+            const addRoutine = (isDone) => {
+              arr.push({
+                id: makeId(),
+                text: row.querySelector(".tasktitle").textContent,
+                goal: row.dataset.goal,
+                done: isDone,
+                routine: +id || id,
+              });
+              db.tasks[key(chosen)] = arr;
+            };
+            row.querySelector(".more").onclick = (e) => {
+              const open = !row.classList.contains("open");
+              document.querySelectorAll(".item.open").forEach((x) => {
+                x.classList.remove("open");
+                x.querySelector(".more")?.setAttribute("aria-expanded", "false");
+              });
+              row.classList.toggle("open", open);
+              e.currentTarget.setAttribute("aria-expanded", String(open));
+            };
+            row.querySelector(".routine-add")?.addEventListener("click", () => {
+              addRoutine(false);
+              save();
+              renderAll();
+            });
             row.querySelector(".check").onclick = () => {
               if (virt) {
-                arr.push({
-                  id: makeId(),
-                  text: row.querySelector(".tasktitle").textContent,
-                  goal: row.dataset.goal,
-                  done: true,
-                  routine: +id,
-                });
-                db.tasks[key(chosen)] = arr;
+                addRoutine(true);
               } else {
                 let t = arr.find((x) => String(x.id) === id);
                 t.done = !t.done;
@@ -2490,7 +2635,7 @@
               renderAll();
             };
             row.querySelector(".remove").onclick = () => {
-              if (!confirm("Delete this task?")) return;
+              if (!virt && !confirm("이 할 일을 삭제할까요?")) return;
               if (virt) {
                 arr.push({
                   id: makeId(),
@@ -2498,7 +2643,7 @@
                   goal: row.dataset.goal,
                   done: false,
                   skipped: true,
-                  routine: +id,
+                  routine: +id || id,
                 });
                 db.tasks[key(chosen)] = arr;
               } else {
@@ -2548,15 +2693,18 @@
           .forEach(
             (b) =>
               (b.onclick = () => {
-                if (b.dataset.g === "routine") {
-                  const form = document.querySelector(".newtask");
-                  $("#goalSelect").value = db.goals[0]?.id || "";
-                  $("#taskInput").focus();
-                  return;
-                }
-                goalModal(b.dataset.g);
+                addingGoal = b.dataset.g === "routine" ? String(db.goals[0]?.id) : b.dataset.g;
+                taskPage();
               }),
           );
+        $("#taskGroups")
+          .querySelectorAll(".chip strong")
+          .forEach((s) => {
+            const g = s.closest(".chip").querySelector(".groupmenu").dataset.g;
+            if (g === "routine") return;
+            s.title = "목표 관리";
+            s.onclick = () => goalModal(g);
+          });
       }
       function diaryPage() {
         let d = db.diary[key(chosen)] || { mood: "🙂", text: "" };
@@ -2635,20 +2783,6 @@
               }),
           );
       }
-      function statsPage() {
-        let tasks = Object.values(db.tasks).flat(),
-          done = tasks.filter((t) => t.done).length,
-          diaries = Object.values(db.diary).filter((x) => x.text).length;
-        $("#content").innerHTML =
-          `<div class="statsgrid"><div class="stat"><b>${tasks.length}</b><small>전체 할 일</small></div><div class="stat"><b>${done}</b><small>완료한 할 일</small></div><div class="stat"><b>${diaries}</b><small>작성한 일기</small></div></div><div style="margin-top:22px;font-size:11px;color:#8f9991">목표별 완료</div>${db.goals
-            .map((g) => {
-              let a = tasks.filter((t) => t.goal === g.id),
-                n = a.filter((t) => t.done).length,
-                p = a.length ? Math.round((n / a.length) * 100) : 0;
-              return `<div style="margin-top:15px"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px"><span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${g.color};margin-right:6px"></i>${esc(g.name)}</span><span>${n}/${a.length}</span></div><div style="height:5px;background:#f0f2f0;border-radius:8px"><i style="display:block;width:${p}%;height:100%;background:${g.color};border-radius:8px"></i></div></div>`;
-            })
-            .join("")}`;
-      }
       function showTab(t) {
         tab = t;
         document
@@ -2657,7 +2791,6 @@
         if (t === "tasks") taskPage();
         if (t === "diary") diaryPage();
         if (t === "routines") routinesPage();
-        if (t === "stats") statsPage();
       }
       function renderAll() {
         drawCalendar();
@@ -2766,7 +2899,6 @@
           ["tasks", "할 일"],
           ["diary", "일기"],
           ["routines", "간편 입력"],
-          ["stats", "통계"],
         ];
         $("#modal").innerHTML =
           "<h3>메뉴</h3>" +
@@ -2793,14 +2925,17 @@
         baseCalendarDraw();
         document.querySelectorAll("#calendar [data-date]").forEach((b) => {
           const ts = db.tasks[b.dataset.date] || [];
-          const g = ts
-            .map((t) => db.goals.find((x) => x.id === t.goal))
-            .find(Boolean);
-          if (g) b.style.setProperty("--petal", g.color);
+          const goals = [...new Map(ts.map((t) => db.goals.find((x) => String(x.id) === String(t.goal))).filter(Boolean).map((g) => [g.id, g])).values()];
+          goals.slice(0, 4).forEach((g, i) => b.style.setProperty(`--petal-${i + 1}`, g.color));
         });
         document.querySelectorAll("#goalList .goal").forEach((b) => {
           const g = db.goals.find((x) => String(x.id) === b.dataset.goal);
           if (g) b.style.setProperty("--c", g.color);
+        });
+        document.querySelectorAll(".goalgroup").forEach((group) => {
+          const id = group.querySelector(".groupmenu")?.dataset.g;
+          const g = db.goals.find((x) => String(x.id) === String(id));
+          if (g) group.style.setProperty("--c", g.color);
         });
       };
       $("#settings").innerHTML = "☰";
@@ -2809,9 +2944,6 @@
       drawCalendar();
     </script>
     <style>
-      .show-done .item:not(.done) {
-        display: none;
-      }
       .daytop {
         padding-top: 0;
       }
@@ -3095,35 +3227,41 @@
       }
     </style>
     <script>
-      const previousTaskPage = taskPage;
-      taskPage = function () {
-        previousTaskPage();
-        document.querySelectorAll(".groupmenu").forEach((b) => {
-          b.textContent = "+";
-          b.title = "이 목표에 할 일 추가";
-          b.onclick = () => {
-            const form = document.querySelector(".newtask");
-            form.style.display = "flex";
-            $("#goalSelect").value =
-              b.dataset.g === "routine" ? db.goals[0].id : b.dataset.g;
-            $("#taskInput").focus();
-          };
-        });
-      };
       const previousRenderAll = renderAll;
       renderAll = function () {
         previousRenderAll();
-        $("#dateTitle").textContent = "Feed";
-        $("#dateSub").textContent = "";
+        $("#dateTitle").textContent = tab === "friends" ? "친구와 함께" : dateText(chosen);
+        $("#dateSub").textContent = tab === "friends" ? "친구의 하루를 함께 확인해요" : "오늘의 할 일을 차근차근 기록해요";
       };
-      $("#showDone").onclick = () => {
-        document.querySelector(".app").classList.toggle("show-done");
-        $("#showDone").title = document
-          .querySelector(".app")
-          .classList.contains("show-done")
-          ? "모든 할 일 보기"
-          : "완료한 할 일만 보기";
+      function drawProfile() {
+        const p = db.profile || {};
+        $("#meAvatar").textContent = p.avatar || "🌱";
+        $("#meName").textContent = p.name || "나의 하루";
+        $("#meBio").textContent = p.bio || "오늘도 나답게, 차근차근";
+      }
+      function profileModal() {
+        const p = db.profile || {};
+        $("#modal").innerHTML =
+          `<h3>프로필 수정</h3><input id="profileAvatar" maxlength="4" placeholder="이모지 (예: 🌱)" value="${esc(p.avatar || "")}"><input id="profileName" maxlength="30" placeholder="이름" value="${esc(p.name || "")}"><input id="profileBio" maxlength="60" placeholder="한 줄 소개" value="${esc(p.bio || "")}"><div class="modalfoot"><button class="cancelbtn" id="cancel">취소</button><button class="savebtn" id="saveProfile">저장</button></div>`;
+        $("#modalbg").classList.add("open");
+        $("#profileName").focus();
+        $("#cancel").onclick = () => $("#modalbg").classList.remove("open");
+        $("#saveProfile").onclick = () => {
+          db.profile = {
+            avatar: $("#profileAvatar").value.trim(),
+            name: $("#profileName").value.trim(),
+            bio: $("#profileBio").value.trim(),
+          };
+          save();
+          drawProfile();
+          $("#modalbg").classList.remove("open");
+        };
+      }
+      $("#meProfile").onclick = profileModal;
+      $("#meProfile").onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") (e.preventDefault(), profileModal());
       };
+      drawProfile();
       renderAll();
     </script>
     <aside
@@ -3370,23 +3508,14 @@
       studyLoop();
       if (tab === "tasks") taskPage();
     </script>
-    <script>
-      const statsPageBeforeStudy = statsPage;
-      statsPage = function () {
-        statsPageBeforeStudy();
-        const seconds =
-          studyStore.sessions.reduce((n, x) => n + x.seconds, 0) +
-          (studyStore.running ? studyElapsed() : 0);
-        document
-          .querySelector(".statsgrid")
-          ?.insertAdjacentHTML(
-            "beforeend",
-            `<div class="stat"><b>${clockFmt(seconds)}</b><small>누적 공부 시간</small></div>`,
-          );
-      };
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-config.js"></script>
     <script src="./friends.js"></script>
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./design.css">
+
   </body>
 </html>
+
+
+
