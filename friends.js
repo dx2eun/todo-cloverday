@@ -16,6 +16,10 @@
   const nav = document.querySelector('.tabs');
   if (nav) nav.insertAdjacentHTML('beforeend', '<button data-tab="friends">친구</button>');
 
+  // 이메일 인증 없이 쓰기 위해 아이디를 가상 이메일로 바꿔 Supabase Auth에 전달한다
+  const AUTH_DOMAIN = '@myapp.local';
+  const toEmail = (id) => (id.includes('@') ? id : id + AUTH_DOMAIN); // 기존 이메일 계정은 그대로 로그인
+  const usernameOf = (u) => (u?.email || '').replace(AUTH_DOMAIN, '');
   const newCode = () => 'MATE-' + crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase();
   const closeModal = () => $('#modalbg').classList.remove('open');
 
@@ -34,11 +38,11 @@
   // ---------- 로그인 / 회원가입 ----------
   function authMessage(error) {
     const m = (error?.message || '').toLowerCase();
-    if (m.includes('invalid login credentials')) return '이메일 또는 비밀번호가 올바르지 않아요.';
-    if (m.includes('already registered') || m.includes('already been registered')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
-    if (m.includes('email not confirmed')) return '이메일 인증이 아직 안 됐어요. 메일함의 인증 링크를 눌러 주세요.';
+    if (m.includes('invalid login credentials')) return '아이디 또는 비밀번호가 올바르지 않아요.';
+    if (m.includes('already registered') || m.includes('already been registered')) return '이미 사용 중인 아이디예요.';
+    if (m.includes('email not confirmed')) return '이메일 확인 설정이 켜져 있어요. Supabase에서 Confirm email을 꺼 주세요.';
     if (m.includes('password should be') || m.includes('weak')) return '비밀번호가 너무 약해요. 6자 이상으로 입력해 주세요.';
-    if (m.includes('invalid') && m.includes('email')) return '이메일 형식이 올바르지 않아요.';
+    if (m.includes('invalid') && m.includes('email')) return '사용할 수 없는 아이디예요. 영문·숫자·밑줄(_) 3~20자로 입력해 주세요.';
     if (m.includes('rate limit') || m.includes('too many')) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
     if (m.includes('failed to fetch') || m.includes('network')) return '네트워크 연결을 확인해 주세요.';
     return error?.message || '문제가 생겼어요. 다시 시도해 주세요.';
@@ -55,8 +59,8 @@
       <p class="auth-sub">${signup ? '가입하고 친구와 할 일을 함께 나눠 보세요.' : '다시 만나서 반가워요!'}</p>
       ${notice ? `<p class="auth-notice">${esc(notice)}</p>` : ''}
       <form id="authForm" novalidate>
-        ${signup ? field('authName', '이름', 'text', 'nickname', 'maxlength="20" placeholder="친구들이 검색할 이름"') : ''}
-        ${field('authEmail', '이메일', 'email', 'email', 'placeholder="you@example.com"')}
+        ${field('authUser', '아이디', 'text', 'username', `maxlength="40" autocapitalize="none" spellcheck="false" placeholder="${signup ? '영문·숫자·밑줄 3~20자' : '아이디'}"`)}
+        ${signup ? `<label class="auth-field" for="authName"><span>이름 <small class="auth-opt">(선택)</small></span><input id="authName" type="text" autocomplete="nickname" maxlength="20" placeholder="친구들이 검색할 이름 (비우면 아이디)"></label>` : ''}
         <label class="auth-field" for="authPassword"><span>비밀번호</span><div class="auth-pw"><input id="authPassword" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" placeholder="${signup ? '6자 이상' : '비밀번호'}" required><button type="button" class="auth-eye" id="authEye" aria-label="비밀번호 보기">보기</button></div></label>
         ${signup ? field('authPassword2', '비밀번호 확인', 'password', 'new-password', 'minlength="6" placeholder="한 번 더 입력"') : ''}
         <p class="auth-error" id="authError" role="alert"></p>
@@ -66,7 +70,7 @@
     </div>`;
     $('#modalbg').classList.add('open');
     const form = $('#authForm'), err = $('#authError'), submit = form.querySelector('.auth-submit');
-    (signup ? $('#authName') : $('#authEmail')).focus();
+    $('#authUser').focus();
     $('#authClose').onclick = closeModal;
     $('#authSwitch').onclick = () => authDialog(signup ? 'login' : 'signup');
     $('#authEye').onclick = () => {
@@ -78,24 +82,25 @@
     form.oninput = () => { err.textContent = ''; };
     form.onsubmit = async (e) => {
       e.preventDefault();
-      const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
-      const name = signup ? $('#authName').value.trim() : '';
+      const username = $('#authUser').value.trim().toLowerCase(), password = $('#authPassword').value;
+      const name = signup ? ($('#authName').value.trim() || username) : '';
+      const email = toEmail(username);
       const fail = (msg, el) => { err.textContent = msg; el?.focus(); };
-      if (signup && !name) return fail('이름을 입력해 주세요.', $('#authName'));
-      if (!/^\S+@\S+\.\S+$/.test(email)) return fail('이메일 형식이 올바르지 않아요.', $('#authEmail'));
+      if (!username) return fail('아이디를 입력해 주세요.', $('#authUser'));
+      if (signup && !/^[a-z0-9_]{3,20}$/.test(username)) return fail('아이디는 영문·숫자·밑줄(_) 3~20자로 입력해 주세요.', $('#authUser'));
       if (password.length < 6) return fail('비밀번호는 6자 이상이어야 해요.', $('#authPassword'));
       if (signup && password !== $('#authPassword2').value) return fail('비밀번호가 서로 달라요.', $('#authPassword2'));
       submit.disabled = true; submit.textContent = signup ? '가입하는 중…' : '로그인 중…';
-      const { data, error } = signup
+      let { data, error } = signup
         ? await client.auth.signUp({ email, password, options: { data: { display_name: name, friend_code: newCode() } } })
         : await client.auth.signInWithPassword({ email, password });
+      // 가입 직후 세션이 없으면(이메일 확인 설정이 켜진 경우) 바로 로그인을 시도한다
+      if (signup && !error && !data.session) {
+        if (!data.user?.identities?.length) error = { message: 'already registered' };
+        else ({ data, error } = await client.auth.signInWithPassword({ email, password }));
+      }
       submit.disabled = false; submit.textContent = signup ? '가입하기' : '로그인';
       if (error) return fail(authMessage(error));
-      if (signup && !data.session) {
-        // 이메일 인증을 켠 프로젝트: 이미 가입된 메일이면 identities가 비어 있다
-        if (!data.user?.identities?.length) return fail('이미 가입된 이메일이에요. 로그인해 주세요.');
-        return authDialog('login', `${email}로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.`);
-      }
       closeModal();
       toast(signup ? `${name}님, 가입을 환영해요!` : '로그인했어요.');
     };
@@ -107,7 +112,7 @@
     let { data: profile } = await client.from('profiles').select('id,display_name,friend_code').eq('id', user.id).maybeSingle();
     if (!profile) {
       const { data, error } = await client.from('profiles')
-        .upsert({ id: user.id, display_name: meta.display_name || user.email.split('@')[0], friend_code: meta.friend_code || newCode() })
+        .upsert({ id: user.id, display_name: meta.display_name || usernameOf(user), friend_code: meta.friend_code || newCode() })
         .select().single();
       if (error) { toast('프로필 저장에 실패했어요. Supabase SQL 설정을 확인해 주세요.'); console.error(error); return null; }
       profile = data;
@@ -117,7 +122,7 @@
   async function startSession(session) {
     user = session?.user || null;
     if (!user) { myProfile = null; action.textContent = '로그인'; return; }
-    action.textContent = user.user_metadata?.display_name || user.email.split('@')[0];
+    action.textContent = user.user_metadata?.display_name || usernameOf(user);
     myProfile = await ensureProfile();
     if (myProfile) action.textContent = myProfile.display_name;
     const { data, error } = await client.from('plans').select('data').eq('user_id', user.id).maybeSingle();
@@ -211,7 +216,7 @@
     }
     const keep = $('#friendSearch')?.value || '';
     $('#content').innerHTML = `<div class="friend-layout"><section class="friend-box">
-      <div class="friend-me">${avatar(myProfile?.display_name)}<div><b>${esc(myProfile?.display_name || '나')}</b><small>${esc(user.email)}</small></div><button class="friend-btn ghost" id="friendLogout">로그아웃</button></div>
+      <div class="friend-me">${avatar(myProfile?.display_name)}<div><b>${esc(myProfile?.display_name || '나')}</b><small>@${esc(usernameOf(user))}</small></div><button class="friend-btn ghost" id="friendLogout">로그아웃</button></div>
       <h3>친구 찾기</h3>
       <input id="friendSearch" class="friend-search" type="search" maxlength="30" placeholder="이름 또는 친구 코드로 검색" aria-label="친구 찾기" autocomplete="off" value="${esc(keep)}">
       <div id="friendResults"></div>
