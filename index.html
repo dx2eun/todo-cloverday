@@ -3283,6 +3283,10 @@
       <div class="study-widget-body">
         <label class="study-subject-label">공부 과목</label
         ><select id="studySubject"></select>
+        <div class="pomo-row">
+          <button id="pomoToggle" type="button" aria-pressed="false">🍅 뽀모도로 25분</button>
+          <span id="pomoStatus"></span>
+        </div>
         <div class="study-today">
           <span>오늘 공부한 시간</span><b id="todayStudy">00:00:00</b>
         </div>
@@ -3318,6 +3322,11 @@
         <p>집중한 시간은 날짜와 과목별로 이 기기에 저장됩니다.</p>
       </main>
     </div>
+    <style>
+      .pomo-row { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:12px; }
+      .pomo-row button { border:1px solid currentColor; background:transparent; color:inherit; border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; opacity:.7; }
+      .pomo-row button.on { opacity:1; font-weight:700; background:rgba(255,99,71,.18); }
+    </style>
     <script>
       let studyStore = JSON.parse(
         localStorage.getItem("mate-study-v1") || "null",
@@ -3363,17 +3372,82 @@
           (studyStore.startedDay === d ? studyElapsed() : 0)
         );
       }
+      // 뽀모도로: 25분 집중 → 5분 휴식 (4회차마다 15분 휴식). 집중 시간만 공부 기록에 합산된다.
+      const POMO_FOCUS = 1500;
+      studyStore.pomo ||= { on: false, base: 0, cycles: 0, breakEnd: 0, breakLen: 0 };
+      const pomo = studyStore.pomo;
+      function pomoBeep() {
+        try {
+          const c = new (window.AudioContext || window.webkitAudioContext)(),
+            o = c.createOscillator();
+          o.connect(c.destination);
+          o.frequency.value = 880;
+          o.start();
+          o.stop(c.currentTime + 0.4);
+        } catch (e) {}
+      }
+      function pomoStep() {
+        if (!pomo.on) return;
+        if (pomo.breakEnd) {
+          if (Date.now() >= pomo.breakEnd) {
+            pomo.breakEnd = 0;
+            studySave();
+            pomoBeep();
+            toast("휴식 끝! 다시 집중해볼까요?");
+          }
+        } else if (studyStore.running && studyElapsed() >= pomo.base + POMO_FOCUS) {
+          studyStore.elapsed = pomo.base + POMO_FOCUS;
+          studyStore.running = false;
+          studyStore.startedAt = 0;
+          pomo.base = studyStore.elapsed;
+          pomo.cycles++;
+          pomo.breakLen = (pomo.cycles % 4 === 0 ? 15 : 5) * 60;
+          pomo.breakEnd = Date.now() + pomo.breakLen * 1000;
+          studySave();
+          pomoBeep();
+          toast(`${pomo.cycles}번째 뽀모도로 완료! ${pomo.breakLen / 60}분 쉬어요`);
+        }
+      }
+      function togglePomo() {
+        pomo.on = !pomo.on;
+        pomo.base = studyElapsed();
+        pomo.breakEnd = 0;
+        if (!pomo.on) pomo.cycles = 0;
+        studySave();
+        refreshStudy();
+      }
       function refreshStudy() {
+        pomoStep();
         let e = studyElapsed(),
-          tod = todayStudySeconds();
-        $("#miniClock").textContent = clockFmt(e);
-        $("#bigClock").textContent = clockFmt(e);
+          tod = todayStudySeconds(),
+          shownClock = e,
+          status = "";
+        if (pomo.on) {
+          if (pomo.breakEnd) {
+            shownClock = Math.ceil((pomo.breakEnd - Date.now()) / 1000);
+            status = `휴식 중 · ${pomo.cycles}회 완료`;
+          } else {
+            shownClock = Math.max(0, pomo.base + POMO_FOCUS - e);
+            status = `집중 ${pomo.cycles + 1}회차`;
+          }
+        }
+        $("#pomoToggle").classList.toggle("on", pomo.on);
+        $("#pomoToggle").setAttribute("aria-pressed", String(pomo.on));
+        $("#pomoStatus").textContent = status;
+        $("#miniClock").textContent = clockFmt(shownClock);
+        $("#bigClock").textContent = clockFmt(shownClock);
         $("#todayStudy").textContent = clockFmt(tod);
         $("#fullToday").textContent = clockFmt(tod);
         let g = db.goals.find((x) => String(x.id) === String(studyStore.goal));
-        $("#fullSubject").textContent = g ? g.name : "공부";
-        $("#studyStart").textContent = studyStore.running ? "일시정지" : "시작";
-        $("#fullStart").textContent = studyStore.running ? "일시정지" : "시작";
+        $("#fullSubject").textContent =
+          (g ? g.name : "공부") + (status ? ` · ${status}` : "");
+        let startLabel = studyStore.running
+          ? "일시정지"
+          : pomo.on && pomo.breakEnd
+            ? "휴식 건너뛰기"
+            : "시작";
+        $("#studyStart").textContent = startLabel;
+        $("#fullStart").textContent = startLabel;
         $("#studySubject").disabled = studyStore.running;
         let last = studyStore.sessions.at(-1);
         $("#lastSession").textContent = last
@@ -3414,6 +3488,7 @@
           studyStore.running = false;
           studyStore.startedAt = 0;
         } else {
+          pomo.breakEnd = 0;
           if (!studyStore.elapsed) studyStore.startedDay = studyTodayKey();
           studyStore.goal = $("#studySubject").value;
           studyStore.running = true;
@@ -3437,6 +3512,9 @@
         studyStore.running = false;
         studyStore.startedAt = 0;
         studyStore.startedDay = "";
+        pomo.base = 0;
+        pomo.cycles = 0;
+        pomo.breakEnd = 0;
         studySave();
         refreshStudy();
         toast(
@@ -3470,6 +3548,7 @@
       $("#hideStudy").onclick = () => $("#studyWidget").classList.add("hidden");
       $("#fullStudy").onclick = fullscreenStudy;
       $("#closeStudy").onclick = closeStudyScreen;
+      $("#pomoToggle").onclick = togglePomo;
       $("#studyStart").onclick = toggleStudy;
       $("#fullStart").onclick = toggleStudy;
       $("#studyFinish").onclick = finishStudy;
