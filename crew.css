@@ -1,0 +1,72 @@
+.crew-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, .7fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 16px;
+}
+.crew-layout > :only-child { grid-column: 1 / -1; }
+.crew-detail, .crew-list, .crew-form { display: grid; gap: 8px; min-width: 0; }
+.crew-detail { gap: 16px; }
+.crew-form { margin-top: 14px; }
+.crew-form label { font-size: .875rem; font-weight: 600; }
+.crew-form button { justify-self: start; }
+.crew-heading, .crew-invite, .crew-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crew-heading { justify-content: space-between; flex-wrap: wrap; }
+.crew-heading h3 { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.crew-tasks-heading { margin: 18px 0 10px; }
+.crew-layout input, .crew-choice {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--text);
+  font: inherit;
+}
+.crew-invite input, .crew-chat-form input { flex: 1; }
+.crew-invite { margin-top: 12px; }
+.crew-invite input { font-family: monospace; }
+.crew-choice {
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.crew-choice[aria-pressed="true"] { border-color: var(--muted); background: var(--hover); }
+.crew-status { color: var(--text); font-size: .875rem; margin: 8px 0 0; }
+.crew-status:empty { margin: 0; }
+.crew-task-group { border-top: 1px solid var(--line); padding: 10px 0; }
+.crew-task-group h4 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.crew-task-group ul { list-style: none; padding: 0; margin: 0; }
+.crew-task-group li { display: flex; gap: 8px; overflow-wrap: anywhere; }
+.crew-task-group li + li { margin-top: 5px; }
+.crew-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 17rem;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.crew-message {
+  align-self: flex-start;
+  max-width: 92%;
+  background: var(--hover);
+  border-radius: 10px;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+}
+.crew-message.mine { align-self: flex-end; border: 1px solid var(--muted); }
+.crew-message b, .crew-message time { font-size: .75rem; }
+.crew-message time { color: var(--muted); margin-left: 5px; }
+.crew-message p { margin: 3px 0 0; white-space: pre-wrap; }
+@media (max-width: 850px) {
+  .crew-layout { grid-template-columns: minmax(0, 1fr); }
+}

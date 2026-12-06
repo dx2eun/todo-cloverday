@@ -4,6 +4,7 @@
     ? window.supabase.createClient(window.TODOMATE_SUPABASE_URL, window.TODOMATE_SUPABASE_ANON_KEY)
     : null;
   let user = null, myProfile = null, selectedFriend = null, friendDate = null, cloudTimer = 0, searchTimer = 0;
+  let profilePending = false;
   let relations = { friends: new Set(), outgoing: new Set(), incoming: new Map() };
 
   const action = document.createElement('button');
@@ -39,7 +40,8 @@
   const topright = document.querySelector('.topright');
   if (topright) { topright.style.position = 'relative'; topright.prepend(action); topright.append(menu); }
   const nav = document.querySelector('.tabs');
-  if (nav) nav.insertAdjacentHTML('beforeend', '<button data-tab="friends">친구</button>');
+  if (nav) nav.insertAdjacentHTML('beforeend', '<button data-tab="friends">친구</button><button data-tab="crew">크루</button>');
+  const crewPage = createCrewPage(client, () => authDialog('login'));
 
   // 이메일 인증 없이 쓰기 위해 아이디를 가상 이메일로 바꿔 Supabase Auth에 전달한다
   const AUTH_DOMAIN = '@myapp.local';
@@ -152,12 +154,25 @@
     return profile;
   }
   async function startSession(session) {
+    const previousId = user?.id;
     user = session?.user || null;
-    if (!user) { myProfile = null; action.textContent = '로그인'; return; }
+    profilePending = Boolean(user);
+    if (previousId !== user?.id) {
+      myProfile = null;
+      clearTimeout(cloudTimer);
+      if (tab === 'crew') crewPage.show(user, null, profilePending);
+    }
+    if (!user) { action.textContent = '로그인'; return; }
+    const accountId = user.id;
     action.textContent = user.user_metadata?.display_name || usernameOf(user);
-    myProfile = await ensureProfile();
+    const profile = await ensureProfile();
+    if (user?.id !== accountId) return;
+    myProfile = profile;
+    profilePending = false;
     if (myProfile) action.textContent = myProfile.display_name;
-    const { data, error } = await client.from('plans').select('data').eq('user_id', user.id).maybeSingle();
+    if (tab === 'crew') crewPage.show(user, myProfile, profilePending);
+    const { data, error } = await client.from('plans').select('data').eq('user_id', accountId).maybeSingle();
+    if (user?.id !== accountId) return;
     if (error) { console.error(error); toast('계획 동기화 설정을 확인해 주세요.'); return; }
     if (data?.data) { db.tasks = data.data.tasks || {}; db.goals = data.data.goals || db.goals; upgradeColors(db.goals); db.routines = data.data.routines || []; localSave(); renderAll(); }
     else savePlan();
@@ -165,6 +180,7 @@
   }
   async function signOut() {
     await client.auth.signOut();
+    clearTimeout(cloudTimer);
     user = null; myProfile = null; action.textContent = '로그인'; closeMenu();
     toast('로그아웃했어요.'); showTab('tasks');
   }
@@ -298,6 +314,15 @@
   }
   const oldShowTab = showTab;
   showTab = function (t) {
+    if (t !== 'crew') crewPage.close();
+    if (t === 'crew') {
+      tab = t;
+      document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+      $('#dateTitle').textContent = '크루';
+      $('#dateSub').textContent = '할 일을 공유하고 함께 이야기해요';
+      crewPage.show(user, myProfile, profilePending);
+      return;
+    }
     if (t === 'friends') {
       tab = t;
       document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
@@ -306,5 +331,7 @@
     }
     oldShowTab(t);
   };
-  nav?.querySelector('[data-tab="friends"]')?.addEventListener('click', () => showTab('friends'));
+  nav?.querySelectorAll('[data-tab="friends"], [data-tab="crew"]').forEach((button) => {
+    button.addEventListener('click', () => showTab(button.dataset.tab));
+  });
 })();

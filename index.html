@@ -2324,6 +2324,7 @@
       @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
       </style>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("todomate-theme")||"dark"}catch{document.documentElement.dataset.theme="dark"}</script><link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./crew.css">
 </head>
   <body>
     <div class="app">
@@ -3234,6 +3235,7 @@
       const previousRenderAll = renderAll;
       renderAll = function () {
         previousRenderAll();
+        if (tab === "crew") return;
         $("#dateTitle").textContent = tab === "friends" ? "친구와 함께" : dateText(chosen);
         $("#dateSub").textContent = tab === "friends" ? "친구의 하루를 함께 확인해요" : "오늘의 할 일을 차근차근 기록해요";
       };
@@ -3593,6 +3595,7 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-config.js"></script>
+    <script src="./crew.js"></script>
     <script src="./friends.js"></script>
     <script src="./theme.js"></script>
     <link rel="stylesheet" href="./design.css">
