@@ -126,23 +126,58 @@ function createCrewPage(client, openLogin) {
     const search = page.querySelector('#crewSearch');
     const results = page.querySelector('[data-crew-results]');
     const searchStatus = search.querySelector('[role="status"]');
+    const normalizeName = (name) => name.normalize('NFKC').replace(/\s+/gu, '').toLowerCase();
     let searchVersion = 0;
+    search.oninput = () => {
+      searchVersion++;
+      results.replaceChildren();
+      searchStatus.textContent = '';
+    };
     search.onsubmit = async (event) => {
       event.preventDefault();
       const value = search.elements.value.value.trim();
-      if (!value) { search.elements.value.focus(); return; }
+      const normalized = normalizeName(value);
+      if (!normalized) { search.elements.value.focus(); return; }
       const version = ++searchVersion;
       results.replaceChildren();
       searchStatus.textContent = '찾는 중…';
-      const { data, error } = await client.rpc('search_crews', { p_query: value });
+      const [membership, publicSearch] = await Promise.all([
+        client.from('crews').select('id,name'),
+        client.rpc('search_crews', { p_query: value }),
+      ]);
       if (root !== page || version !== searchVersion) return;
-      if (error) { searchStatus.textContent = '검색하지 못했어요. 다시 시도해 주세요.'; return; }
-      searchStatus.textContent = data.length ? '' : '일치하는 공개 크루가 없어요.';
-      results.innerHTML = data.map((crew) => crewCard(crew, crew.is_member ? '열기' : '참여')).join('');
+      let publicResults = publicSearch.data || [];
+      let publicError = publicSearch.error;
+      if (!publicError && !publicResults.length && value.toLowerCase() !== normalized) {
+        // Older databases match the stored name literally.
+        const fallback = await client.rpc('search_crews', { p_query: normalized });
+        publicResults = fallback.data || [];
+        publicError = fallback.error;
+      }
+      if (root !== page || version !== searchVersion) return;
+      const matches = new Map(publicResults.map((crew) => [crew.id, crew]));
+      // The crews table is already restricted to current members by RLS.
+      for (const crew of membership.data || []) {
+        if (normalizeName(crew.name).includes(normalized)) matches.set(crew.id, { ...crew, is_member: true });
+      }
+      const crews = [...matches.values()].sort((a, b) => {
+        const exactMatch = (crew) => Number(normalizeName(crew.name) === normalized);
+        return exactMatch(b) - exactMatch(a) || a.name.localeCompare(b.name, 'ko');
+      });
+      if (publicError || membership.error) {
+        searchStatus.textContent = crews.length
+          ? '일부 검색 결과를 불러오지 못했어요.'
+          : '검색하지 못했어요. 다시 시도해 주세요.';
+      } else {
+        searchStatus.textContent = crews.length
+          ? ''
+          : '일치하는 크루가 없어요. 아직 가입하지 않은 크루는 크루장이 공개 참여를 켠 경우에만 검색돼요.';
+      }
+      results.innerHTML = crews.map((crew) => crewCard(crew, crew.is_member ? '열기' : '참여')).join('');
       results.querySelectorAll('button').forEach((button, index) => {
         button.onclick = async () => {
           if (button.disabled) return;
-          const crew = data[index];
+          const crew = crews[index];
           if (crew.is_member) { loadCrews(page, crew.id); return; }
           button.disabled = true;
           searchStatus.textContent = '';
