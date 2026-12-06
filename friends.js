@@ -319,7 +319,7 @@
       tab = t;
       document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
       $('#dateTitle').textContent = '크루';
-      $('#dateSub').textContent = '할 일을 공유하고 함께 이야기해요';
+      $('#dateSub').textContent = '';
       crewPage.show(user, myProfile, profilePending);
       return;
     }
