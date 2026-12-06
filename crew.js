@@ -4,12 +4,11 @@ function createCrewPage(client, openLogin) {
   let pending = false;
   let selectedCrew = null;
   let root = null;
-  let polling = 0;
+  let stopPolling = () => {};
   let loadVersion = 0;
 
   function close() {
-    clearInterval(polling);
-    polling = 0;
+    stopPolling();
     root = null;
   }
 
@@ -113,13 +112,15 @@ function createCrewPage(client, openLogin) {
         openCrew(detail, data[index]);
       };
     });
-    clearInterval(polling);
     if (active) openCrew(detail, active);
-    else detail.innerHTML = '<section class="friend-box"><p class="friend-muted">크루를 만들거나 초대 코드로 참여해 보세요.</p></section>';
+    else {
+      stopPolling();
+      detail.innerHTML = '<section class="friend-box"><p class="friend-muted">크루를 만들거나 초대 코드로 참여해 보세요.</p></section>';
+    }
   }
 
   function openCrew(detail, crew) {
-    clearInterval(polling);
+    stopPolling();
     const page = root;
     const userId = accountId;
     const owner = crew.owner_id === userId;
@@ -304,18 +305,23 @@ function createCrewPage(client, openLogin) {
           return;
         }
         selectedCrew = null;
-        clearInterval(polling);
+        stopPolling();
         detail.replaceChildren();
         loadCrews(page);
       };
     }
     loadTasks();
     loadChat();
-    polling = setInterval(() => {
-      if (document.hidden) return;
-      loadTasks();
-      loadChat();
+    const taskPolling = setInterval(() => {
+      if (!document.hidden) loadTasks();
     }, 4000);
+    const chatPolling = setInterval(() => {
+      if (!document.hidden && !chatLoading) loadChat();
+    }, 1000);
+    stopPolling = () => {
+      clearInterval(taskPolling);
+      clearInterval(chatPolling);
+    };
   }
 
   return { show, close };
