@@ -140,8 +140,9 @@
   border-radius: 12px;
   background: var(--surface);
 }
-.crew-form :is(label, .crew-status) { grid-column: 1 / -1; }
+.crew-form :is(label, .crew-form-note, .crew-status) { grid-column: 1 / -1; }
 .crew-form label { font-weight: 700; }
+.crew-form-note { font-size: .8rem; }
 .crew-form .crew-status:empty,
 .crew-card-grid:empty { display: none; }
 .crew-card-grid {
