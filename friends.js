@@ -332,6 +332,12 @@
     oldShowTab(t);
   };
   nav?.querySelectorAll('[data-tab="friends"], [data-tab="crew"]').forEach((button) => {
-    button.addEventListener('click', () => showTab(button.dataset.tab));
+    button.addEventListener('click', () => {
+      if (button.dataset.tab === 'crew' && tab === 'crew') {
+        crewPage.goHome();
+        return;
+      }
+      showTab(button.dataset.tab);
+    });
   });
 })();

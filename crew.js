@@ -48,8 +48,9 @@ function createCrewPage(client, openLogin) {
       </div>
       <form class="crew-form" id="crewCreate" data-rpc="create_crew" hidden>
         <label for="crewName">새 크루 이름</label>
-        <input id="crewName" name="value" maxlength="40" required autocomplete="off">
+        <input id="crewName" name="value" maxlength="40" required autocomplete="off" aria-describedby="crewCreateVisibility">
         <button class="crew-button primary" type="submit">만들기</button>
+        <p class="crew-form-note crew-muted" id="crewCreateVisibility">공개 크루는 로그인한 사용자가 이름으로 찾아 참여할 수 있어요. 공개 여부는 만든 뒤 관리에서 바꿀 수 있어요.</p>
         <p class="crew-status" role="status"></p>
       </form>
       <div class="crew-card-grid" data-crew-list><p class="crew-muted">크루 불러오는 중…</p></div>
@@ -84,9 +85,9 @@ function createCrewPage(client, openLogin) {
     };
     for (const route of page.querySelectorAll('[data-route]')) {
       route.onclick = () => {
+        if (route.dataset.route === 'home') { goHome(page); return; }
         if (page.dataset.activeView === route.dataset.route) return;
         showView(page, route.dataset.route);
-        if (route.dataset.route === 'home') loadCrews(page);
       };
     }
     for (const form of page.querySelectorAll('[data-rpc]')) {
@@ -196,6 +197,14 @@ function createCrewPage(client, openLogin) {
     };
 
     showView(page, 'home');
+    loadCrews(page);
+  }
+
+  function goHome(page = root) {
+    const homeButton = page?.querySelector('[data-route="home"]');
+    if (!homeButton || page.dataset.activeView === 'home') return;
+    showView(page, 'home');
+    homeButton.focus();
     loadCrews(page);
   }
 
@@ -342,12 +351,7 @@ function createCrewPage(client, openLogin) {
     });
     chatResize.observe(chat);
 
-    const goHome = () => {
-      showView(page, 'home');
-      page.querySelector('[data-route="home"]').focus();
-      loadCrews(page);
-    };
-    detail.querySelector('[data-back]').onclick = goHome;
+    detail.querySelector('[data-back]').onclick = () => goHome(page);
     for (const button of paneButtons) {
       button.onclick = () => {
         if (activePane === button.dataset.pane) return;
@@ -520,7 +524,7 @@ function createCrewPage(client, openLogin) {
           deleteButton.disabled = false;
           return;
         }
-        goHome();
+        goHome(page);
       };
       const invite = detail.querySelector('[data-crew-invite]');
       const button = detail.querySelector('[data-invite]');
@@ -566,7 +570,7 @@ function createCrewPage(client, openLogin) {
           button.disabled = false;
           return;
         }
-        goHome();
+        goHome(page);
       };
     }
     loadChat();
@@ -583,5 +587,5 @@ function createCrewPage(client, openLogin) {
     };
   }
 
-  return { show, close };
+  return { show, close, goHome };
 }

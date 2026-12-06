@@ -10,7 +10,7 @@ Vercel에 배포하는 정적 클로버데이 앱입니다. 친구 기능은 Sup
 
 ## 친구 기능 설정 (최초 1회)
 
-1. Supabase 프로젝트를 만들고 **SQL Editor**에서 `supabase.sql`, `crews.sql`, `crew-management.sql`, `crew-search.sql`을 순서대로 실행합니다.
+1. Supabase 프로젝트를 만들고 **SQL Editor**에서 `supabase.sql`, `crews.sql`, `crew-management.sql`, `crew-search.sql`, `crew-public-default.sql`을 순서대로 실행합니다.
 2. Supabase의 **Project Settings → API**에서 Project URL과 `anon` 또는 publishable key를 복사합니다.
 3. `supabase-config.js`의 `TODOMATE_SUPABASE_URL`, `TODOMATE_SUPABASE_ANON_KEY` 값에 붙여 넣습니다. 브라우저에 공개되는 키는 anon/publishable key만 사용하고 `service_role` 키는 절대 넣지 마세요.
 4. Supabase **Authentication → URL Configuration**의 Site URL에 배포한 Vercel 주소를 등록합니다. 이메일 인증을 쓸 경우 Redirect URLs에도 해당 주소를 추가합니다.
@@ -22,10 +22,10 @@ Vercel에 배포하는 정적 클로버데이 앱입니다. 친구 기능은 Sup
 
 ## 크루
 
-기존 Supabase 프로젝트에서는 적용하지 않은 크루 SQL 파일부터 위 순서대로 실행하고 앱을 재배포합니다. 이미 공개 참여와 검색을 사용 중이면 `crew-search.sql`만 추가로 실행하면 됩니다.
+기존 Supabase 프로젝트에서는 적용하지 않은 크루 SQL 파일부터 위 순서대로 실행하고 앱을 재배포합니다. `crew-public-default.sql`은 새로 만드는 크루의 기본값만 변경합니다.
 
 - **크루 → 내 크루**에서 새 크루를 만들거나 이미 참여한 크루를 엽니다. 상세 화면에서 **채팅**, **공유 투두**, **관리**를 각각 열 수 있습니다.
-- **크루 찾기**에서는 이미 가입한 크루와 공개 크루를 띄어쓰기와 관계없이 이름으로 찾을 수 있습니다. 새 크루는 기본적으로 초대로 참여합니다. 크루장이 **관리 → 공개 참여**를 켜면 로그인한 사용자가 이름으로 찾아 참여할 수 있습니다.
+- **크루 찾기**에서는 이미 가입한 크루와 공개 크루를 띄어쓰기와 관계없이 이름으로 찾을 수 있습니다. 새 크루는 기본 공개이며, 로그인한 사용자가 이름으로 찾아 참여할 수 있습니다. 크루장은 **관리 → 공개 참여**에서 설정을 바꿀 수 있습니다.
 - 크루장은 **관리**에서 크루를 삭제할 수 있습니다. 크루의 채팅과 공유 설정이 함께 삭제되며 개인 투두는 유지됩니다.
 - 각 멤버는 날짜를 골라 **내 투두 공유하기**를 누릅니다. 그 날짜의 투두 제목과 완료 상태가 크루 멤버에게 표시되며, 개인 투두를 수정하면 공유 목록에도 반영됩니다. 날짜별로 공유를 끌 수 있습니다.
 - 크루 멤버만 채팅을 읽고 보낼 수 있습니다. 채팅은 최근 60개 메시지를 표시하고 크루 화면을 보는 동안 약 1초마다 갱신합니다.
