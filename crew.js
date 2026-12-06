@@ -295,7 +295,17 @@ function createCrewPage(client, openLogin) {
     let chatLoading = false;
     let chatRefreshPending = false;
     let chatHtml = '';
+    let followLatest = true;
     let discoveryBusy = false;
+
+    const scrollToLatest = () => { chat.scrollTop = chat.scrollHeight; };
+    chat.onscroll = () => {
+      if (chat.clientHeight) followLatest = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 32;
+    };
+    const chatResize = new ResizeObserver(() => {
+      if (activePane === 'chat' && followLatest) scrollToLatest();
+    });
+    chatResize.observe(chat);
 
     const goHome = () => {
       showView(page, 'home');
@@ -398,10 +408,10 @@ function createCrewPage(client, openLogin) {
           </article>`;
         }).join('') || '<p class="crew-chat-empty">첫 메시지를 보내 보세요.</p>';
         if (chatHtml !== html) {
-          const stickToBottom = !chatHtml || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 32;
           const scrollTop = chat.scrollTop;
           chat.innerHTML = html;
-          chat.scrollTop = stickToBottom ? chat.scrollHeight : scrollTop;
+          if (followLatest) scrollToLatest();
+          else chat.scrollTop = scrollTop;
           chatHtml = html;
         }
       }
@@ -425,7 +435,8 @@ function createCrewPage(client, openLogin) {
       button.disabled = false;
       if (error) { chatStatus.textContent = '전송하지 못했어요. 다시 시도해 주세요.'; return; }
       if (input.value.trim() === body) input.value = '';
-      chat.scrollTop = chat.scrollHeight;
+      followLatest = true;
+      scrollToLatest();
       loadChat();
     };
 
@@ -533,6 +544,7 @@ function createCrewPage(client, openLogin) {
     stopPolling = () => {
       clearInterval(taskPolling);
       clearInterval(chatPolling);
+      chatResize.disconnect();
     };
   }
 
